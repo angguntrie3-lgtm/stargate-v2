@@ -3,9 +3,11 @@ pragma solidity ^0.8.22;
 
 import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
 import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import { SafeERC20 } from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
 /// @dev giving fee rebate prorata based on accumulated scores;
 contract RebateCampaign is Ownable {
+    using SafeERC20 for IERC20;
     uint256 public immutable START_TIME;
     uint256 public immutable END_TIME;
     address public immutable feeLib;
@@ -46,7 +48,7 @@ contract RebateCampaign is Ownable {
         token = _token;
         totalRewards = _amount;
         // transferFrom the caller
-        IERC20(_token).transferFrom(msg.sender, address(this), _amount);
+        IERC20(_token).safeTransferFrom(msg.sender, address(this), _amount);
     }
 
     // claimer only
@@ -56,6 +58,6 @@ contract RebateCampaign is Ownable {
         if (score == 0) revert Rebate_ZeroScore();
         uint256 reward = (score * totalRewards) / sum;
         delete scores[msg.sender];
-        IERC20(token).transfer(msg.sender, reward);
+        IERC20(token).safeTransfer(msg.sender, reward);
     }
 }
