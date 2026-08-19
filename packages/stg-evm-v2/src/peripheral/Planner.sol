@@ -33,7 +33,7 @@ contract Planner is Transfer {
         for (uint256 i = 0; i < _calls.length; i++) {
             Call calldata call = _calls[i];
             (bool success, bytes memory data) = call.target.call{ value: call.value }(call.data);
-            if (call.allowFailure && !success) revert CallFailed(i, data);
+            if (!call.allowFailure && !success) revert CallFailed(i, data);
             results[i] = Result(success, data);
         }
         emit Multicalled(_calls, results);
